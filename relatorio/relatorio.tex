@@ -108,33 +108,7 @@ Este trabalho apresenta o sistema \textbf{CCO Explorer}, desenvolvido no âmbito
 \end{itemize}
 
 % ============================================================================
-% SEÇÃO 2: TRABALHOS RELACIONADOS
-% ============================================================================
-\section{Trabalhos Relacionados}
-
-A geração automática e a caracterização de redes arteriais articulam fisiologia, otimização geométrica e análise discreta. Pelo princípio do trabalho mínimo de Murray, os raios em bifurcações vasculares obedecem a uma lei de escala entre o vaso pai e seus ramos filhos, amplamente observada em análises morfométricas de artérias coronárias humanas. Partindo dessas leis de escala, o algoritmo CCO minimiza a potência vascular total $E$, equilibrando o trabalho de bombeamento hemodinâmico e o custo metabólico do volume sanguíneo em domínios bidimensionais e tridimensionais.
-
-Abordagens complementares expandiram a modelagem vascular para hemodinâmica pulsátil 1D com condições de contorno estruturadas e para ecossistemas de visualização científica baseados no formato VTK. Paralelamente, a auditoria de conectividade, contagens, recorrências, partições modulares e relações de ordem em estruturas discretas apoia-se no arcabouço formal da Matemática Discreta. A Tabela~\ref{tab:relacionados} sintetiza a comparação qualitativa entre essas abordagens e a proposta do \textbf{CCO Explorer}.
-
-\begin{table}[htbp]
-  \centering
-  \small
-  \caption{Comparação qualitativa entre métodos existentes e a proposta atual.}
-  \label{tab:relacionados}
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
-    \toprule
-    \textbf{Abordagem} & \textbf{Modelo / Enfoque} & \textbf{Estrutura de Dados} & \textbf{Limitação / Lacuna} \\
-    \midrule
-    CCO Clássico & Geração estacionária (Poiseuille e Lei de Murray) & Árvore estrita orientada (sem ciclos) & Foco na síntese geométrica; sem auditoria discreta formal \\
-    Modelos 0D / 1D & Windkessel (0D) e escoamento pulsátil (1D) & Circuitos equivalentes ou malhas unidimensionais & Dependem de malhas já validadas; omitem propriedades relacionais \\
-    Pipelines VTK Genéricos & Visualização e processamento de malhas 3D & Bibliotecas externas (\texttt{vtkPolyData}, grafos) & Alto acoplamento; opacidade didática das estruturas discretas \\
-    \textbf{Proposto (CCO Explorer / UFOP)} & \textbf{Auditoria discreta e morfométrica 3D (BCC102)} & \textbf{Parser VTK próprio em C++20 (vetores e matriz booleana)} & \textbf{Validação formal, TCR, Inclusão--Exclusão, recorrências e $\mathcal{R}^+$} \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-% ============================================================================
-% SEÇÃO 3: FUNDAMENTAÇÃO TEÓRICA E METODOLOGIA
+% SEÇÃO 2: FUNDAMENTAÇÃO TEÓRICA E METODOLOGIA
 % ============================================================================
 \section{Fundamentação Teórica e Metodologia}
 
