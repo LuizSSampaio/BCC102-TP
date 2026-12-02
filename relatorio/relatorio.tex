@@ -102,7 +102,7 @@ Neste contexto, o algoritmo \emph{Constrained Constructive Optimization} (CCO) r
 Este texto apresenta o programa \textbf{CCO Explorer}, desenvolvido como trabalho prático da disciplina \textbf{BCC102 --- Matemática Discreta II} (DECOM/UFOP), com o objetivo de aplicar os conteúdos da disciplina na implementação em C++20, utilizando apenas a STL, de um analisador de linha de comando para seis modelos tridimensionais de árvores CCO ($N_{\mathrm{term}} \in \{16, 32, 64, 128, 256, 512\}$). Os principais pontos desenvolvidos neste trabalho prático são:
 \begin{itemize}[leftmargin=*]
   \item Proposição, modelagem formal e implementação modular em C++20 do analisador \texttt{cco\_explorer}, cobrindo integralmente os quatro eixos da ementa de BCC102 (Teoria dos Números, Técnicas de Contagem, Relações de Recorrência e Relações Binárias);
-  \item Validação estrutural e morfométrica dos seis arquivos VTK legados (\texttt{DATASET POLYDATA}) nas unidades numéricas originais, com classificação topológica exata de entrada, bifurcações e terminais;
+  \item Validação estrutural e morfométrica dos seis arquivos VTK (\texttt{DATASET POLYDATA}) nas unidades numéricas originais, com classificação topológica exata de entrada, bifurcações e terminais;
   \item Verificação empírica e formal da Trilha Eletiva 1 (Algoritmo de Euclides e Teorema Chinês do Resto), do Princípio da Inclusão--Exclusão sobre atributos 3D, de recorrências fechadas entre coleções e das propriedades da relação pai--filho $\mathcal{R}$, função pai $p$, fecho transitivo $\mathcal{R}^+$, ordem parcial $\preceq$ e equivalência modular $\sim$;
   \item Garantia de reprodutibilidade integral via ambiente declarativo \texttt{devenv}, suíte automatizada \texttt{CTest} para os sete testes de aceitação (T1--T7) e verificação cruzada independente em Python puro.
 \end{itemize}
@@ -125,7 +125,7 @@ sendo $\eta = 3{,}6 \times 10^{-3}\,\text{Pa}\cdot\text{s}$ a viscosidade dinâm
   \label{eq:murray}
 \end{equation}
 
-Uma vez geradas, as árvores arteriais são persistidas na pasta \texttt{dados/} como seis arquivos no formato legado VTK ASCII (\texttt{DATASET POLYDATA}), compreendendo a sequência de \texttt{tree3D\_Nterm016.vtk} a \texttt{tree3D\_Nterm512.vtk}, acompanhados de imagens PNG ilustrativas de renderização tubular. Cada arquivo VTK organiza-se em três blocos principais:
+Uma vez geradas, as árvores arteriais são persistidas na pasta \texttt{dados/} como seis arquivos no formato VTK (\texttt{DATASET POLYDATA}), compreendendo a sequência de \texttt{tree3D\_Nterm016.vtk} a \texttt{tree3D\_Nterm512.vtk}, acompanhados de imagens PNG ilustrativas de renderização tubular. Cada arquivo VTK organiza-se em três blocos principais:
 \begin{itemize}[leftmargin=*]
   \item \texttt{POINTS $|V|$ float}: coordenadas tridimensionais $(x_v, y_v, z_v)$ dos pontos, indexados implicitamente por $v \in V = \{0, 1, \dots, |V|-1\}$;
   \item \texttt{LINES $|E|$ $3|E|$}: registros da forma \texttt{2 u v}, definindo segmentos orientados da extremidade proximal $u$ para a distal $v$, com identificadores sequenciais $i \in S = \{0, 1, \dots, |E|-1\}$;
