@@ -97,7 +97,7 @@
 
 As doenças cardiovasculares e cerebrovasculares permanecem entre as principais causas de morbimortalidade no mundo. A simulação hemodinâmica não intrusiva e o planejamento cirúrgico dependem fundamentalmente da disponibilidade de representações geométricas precisas da árvore vascular humana. Contudo, imagens médicas distais (como angiotomografia) frequentemente apresentam limitações de resolução que impedem a reconstrução direta da microcirculação.
 
-Neste cenário, a \textbf{Plataforma CCO/UFOP} desenvolve um ecossistema científico cumulativo baseado no algoritmo \emph{Constrained Constructive Optimization} (CCO), introduzido por Schreiner \& Buxbaum~\cite{schreiner1993} e estendido ao domínio tridimensional por Karch et al.~\cite{karch1999cco}. O método CCO permite a geração estocástica e construtiva de árvores vasculares sintéticas otimizadas para suprir um determinado domínio de perfusão sob restrições fisiológicas reais. Embora a geração dessas árvores envolva otimização geométrica e equações hemodinâmicas, a estrutura resultante é uma rede discreta de conexões orientadas entre pontos tridimensionais e segmentos tubulares caracterizados por raios escalares, codificada no formato padronizado VTK~\cite{vtkformat}.
+Neste cenário, a \textbf{Plataforma CCO/UFOP} desenvolve um ecossistema científico cumulativo baseado no algoritmo \emph{Constrained Constructive Optimization} (CCO), originalmente concebido para otimização bidimensional e estendido ao domínio tridimensional para geração estocástica e construtiva de árvores vasculares sintéticas que suprem um determinado domínio de perfusão sob restrições fisiológicas reais. Embora a geração dessas árvores envolva otimização geométrica e equações hemodinâmicas, a estrutura resultante é uma rede discreta de conexões orientadas entre pontos tridimensionais e segmentos tubulares caracterizados por raios escalares, codificada no formato padronizado VTK.
 
 Este trabalho apresenta o sistema \textbf{CCO Explorer}, desenvolvido no âmbito da disciplina \textbf{BCC102 --- Matemática Discreta II} em diálogo com a Plataforma CCO/UFOP, com o objetivo de projetar, implementar em C++20 e validar formalmente um analisador de linha de comando para seis modelos tridimensionais reais de árvores CCO ($N_{\mathrm{term}} \in \{16, 32, 64, 128, 256, 512\}$), utilizando apenas estruturas de dados elementares (vetores, matrizes booleanas, laços e funções puras) e sem bibliotecas externas de leitura VTK ou grafos. As principais contribuições deste relatório são:
 \begin{itemize}[leftmargin=*]
@@ -112,22 +112,22 @@ Este trabalho apresenta o sistema \textbf{CCO Explorer}, desenvolvido no âmbito
 % ============================================================================
 \section{Trabalhos Relacionados}
 
-A literatura de geração automática e caracterização de redes arteriais possui marcos clássicos que articulam fisiologia, otimização geométrica e análise discreta. Murray~\cite{murray1926} formulou o princípio do trabalho mínimo, relacionando os raios em bifurcações vasculares, posteriormente corroborado em estudos morfométricos de artérias coronárias humanas por Zamir \& Chee~\cite{zamir1988}. Partindo dessas leis de escala, Schreiner \& Buxbaum~\cite{schreiner1993} introduziram o algoritmo CCO bidimensional para minimizar a potência vascular total $E$, equilibrando o trabalho de bombeamento hemodinâmico e o custo metabólico do volume sanguíneo, enquanto Karch et al.~\cite{karch1999cco} estenderam o método para domínios tridimensionais realistas.
+A geração automática e a caracterização de redes arteriais articulam fisiologia, otimização geométrica e análise discreta. Pelo princípio do trabalho mínimo de Murray, os raios em bifurcações vasculares obedecem a uma lei de escala entre o vaso pai e seus ramos filhos, amplamente observada em análises morfométricas de artérias coronárias humanas. Partindo dessas leis de escala, o algoritmo CCO minimiza a potência vascular total $E$, equilibrando o trabalho de bombeamento hemodinâmico e o custo metabólico do volume sanguíneo em domínios bidimensionais e tridimensionais.
 
-Trabalhos subsequentes expandiram a modelagem vascular para hemodinâmica pulsátil 1D com condições de contorno estruturadas (Olufsen et al.~\cite{olufsen2000}) e ecossistemas de visualização científica baseados no formato VTK~\cite{vtkformat}. Paralelamente, a fundamentação matemática para auditar conectividade, contagens, recorrências, partições modulares e relações de ordem em estruturas discretas apoia-se no arcabouço formal da Matemática Discreta~\cite{rosen2019, scheinerman2011}. A Tabela~\ref{tab:relacionados} sintetiza a comparação qualitativa entre abordagens da literatura e a proposta do \textbf{CCO Explorer}.
+Abordagens complementares expandiram a modelagem vascular para hemodinâmica pulsátil 1D com condições de contorno estruturadas e para ecossistemas de visualização científica baseados no formato VTK. Paralelamente, a auditoria de conectividade, contagens, recorrências, partições modulares e relações de ordem em estruturas discretas apoia-se no arcabouço formal da Matemática Discreta. A Tabela~\ref{tab:relacionados} sintetiza a comparação qualitativa entre essas abordagens e a proposta do \textbf{CCO Explorer}.
 
 \begin{table}[htbp]
   \centering
   \small
-  \caption{Comparação qualitativa entre métodos da literatura e a proposta atual.}
+  \caption{Comparação qualitativa entre métodos existentes e a proposta atual.}
   \label{tab:relacionados}
   \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
     \toprule
     \textbf{Abordagem} & \textbf{Modelo / Enfoque} & \textbf{Estrutura de Dados} & \textbf{Limitação / Lacuna} \\
     \midrule
-    CCO Clássico~\cite{schreiner1993, karch1999cco} & Geração estacionária (Poiseuille e Lei de Murray) & Árvore estrita orientada (sem ciclos) & Foco na síntese geométrica; sem auditoria discreta formal \\
-    Modelos 0D / 1D~\cite{olufsen2000} & Windkessel (0D) e escoamento pulsátil (1D) & Circuitos equivalentes ou malhas unidimensionais & Dependem de malhas já validadas; omitem propriedades relacionais \\
-    Pipelines VTK Genéricos~\cite{vtkformat} & Visualização e processamento de malhas 3D & Bibliotecas externas (\texttt{vtkPolyData}, grafos) & Alto acoplamento; opacidade didática das estruturas discretas \\
+    CCO Clássico & Geração estacionária (Poiseuille e Lei de Murray) & Árvore estrita orientada (sem ciclos) & Foco na síntese geométrica; sem auditoria discreta formal \\
+    Modelos 0D / 1D & Windkessel (0D) e escoamento pulsátil (1D) & Circuitos equivalentes ou malhas unidimensionais & Dependem de malhas já validadas; omitem propriedades relacionais \\
+    Pipelines VTK Genéricos & Visualização e processamento de malhas 3D & Bibliotecas externas (\texttt{vtkPolyData}, grafos) & Alto acoplamento; opacidade didática das estruturas discretas \\
     \textbf{Proposto (CCO Explorer / UFOP)} & \textbf{Auditoria discreta e morfométrica 3D (BCC102)} & \textbf{Parser VTK próprio em C++20 (vetores e matriz booleana)} & \textbf{Validação formal, TCR, Inclusão--Exclusão, recorrências e $\mathcal{R}^+$} \\
     \bottomrule
   \end{tabularx}
@@ -140,18 +140,18 @@ Trabalhos subsequentes expandiram a modelagem vascular para hemodinâmica pulsá
 
 \subsection{Modelo Fisiológico, Dados VTK e Premissas de Modelagem}
 
-Na geração física das árvores vasculares sintéticas que originam o conjunto de dados CCO~\cite{schreiner1993, karch1999cco}, o escoamento sanguíneo estacionário nos segmentos cilíndricos é modelado pela Lei de Poiseuille, onde a queda de pressão $\Delta P$ em um segmento de comprimento $L$, raio $r$ e vazão $Q$ é dada por:
+Na geração física das árvores vasculares sintéticas que originam o conjunto de dados CCO, o escoamento sanguíneo estacionário nos segmentos cilíndricos é modelado pela Lei de Poiseuille, onde a queda de pressão $\Delta P$ em um segmento de comprimento $L$, raio $r$ e vazão $Q$ é dada por:
 \begin{equation}
   \Delta P = P_0 - P_1 = Q \cdot \left( \frac{8 \eta L}{\pi r^4} \right),
   \label{eq:poiseuille}
 \end{equation}
-sendo $\eta = 3{,}6 \times 10^{-3}\,\text{Pa}\cdot\text{s}$ a viscosidade dinâmica típica do sangue. Em cada bifurcação, a relação entre o raio do vaso pai $r_0$ e os raios dos vasos filhos $r_1, r_2$ obedece à Lei de Murray~\cite{murray1926, zamir1988} com expoente $\gamma$:
+sendo $\eta = 3{,}6 \times 10^{-3}\,\text{Pa}\cdot\text{s}$ a viscosidade dinâmica típica do sangue. Em cada bifurcação, a relação entre o raio do vaso pai $r_0$ e os raios dos vasos filhos $r_1, r_2$ obedece à Lei de Murray com expoente $\gamma$:
 \begin{equation}
   r_0^\gamma = r_1^\gamma + r_2^\gamma \qquad (2{,}55 \le \gamma \le 3{,}0).
   \label{eq:murray}
 \end{equation}
 
-Uma vez geradas, as árvores arteriais são persistidas na pasta \texttt{dados/} como seis arquivos no formato legado VTK ASCII (\texttt{DATASET POLYDATA})~\cite{vtkformat}, compreendendo a sequência de \texttt{tree3D\_Nterm016.vtk} a \texttt{tree3D\_Nterm512.vtk}, acompanhados de imagens PNG ilustrativas de renderização tubular. Cada arquivo VTK organiza-se em três blocos principais:
+Uma vez geradas, as árvores arteriais são persistidas na pasta \texttt{dados/} como seis arquivos no formato legado VTK ASCII (\texttt{DATASET POLYDATA}), compreendendo a sequência de \texttt{tree3D\_Nterm016.vtk} a \texttt{tree3D\_Nterm512.vtk}, acompanhados de imagens PNG ilustrativas de renderização tubular. Cada arquivo VTK organiza-se em três blocos principais:
 \begin{itemize}[leftmargin=*]
   \item \texttt{POINTS $|V|$ float}: coordenadas tridimensionais $(x_v, y_v, z_v)$ dos pontos, indexados implicitamente por $v \in V = \{0, 1, \dots, |V|-1\}$;
   \item \texttt{LINES $|E|$ $3|E|$}: registros da forma \texttt{2 u v}, definindo segmentos orientados da extremidade proximal $u$ para a distal $v$, com identificadores sequenciais $i \in S = \{0, 1, \dots, |E|-1\}$;
@@ -183,7 +183,7 @@ Na rotina automática de validação (A3), verificam-se: (i) cabeçalho \texttt{
 
 \subsection{Modelagem em Matemática Discreta (Módulos B, C e D)}
 
-A análise matemática discreta das redes vasculares organiza-se em três eixos formais~\cite{rosen2019, scheinerman2011}:
+A análise matemática discreta das redes vasculares organiza-se em três eixos formais:
 
 \paragraph{Teoria dos Números (Módulo B).}
 No modelo \texttt{tree3D\_Nterm128.vtk} ($|E| = 255$), os segmentos recebem índices $i \in S = \{0, 1, \dots, 254\}$. Fixando $m = 7$ (Parte B0), definem-se as sete classes de resíduos:
